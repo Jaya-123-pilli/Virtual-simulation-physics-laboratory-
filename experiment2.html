@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compound Pendulum Experiment</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #fff0f5;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        width: 80%;
+        margin: 30px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    }
+    h1, h2 {
+        color: #a3005f;
+        text-transform: uppercase;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    th, td {
+        border: 1px solid #a3005f;
+        padding: 10px;
+        text-align: center;
+    }
+    input[type="number"] {
+        width: 80%;
+        padding: 5px;
+    }
+    #resultBox {
+        margin-top: 20px;
+        background: #d4edda;
+        padding: 15px;
+        font-size: 18px;
+        border-left: 5px solid #28a745;
+    }
+    canvas {
+        margin-top: 30px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Compound Pendulum Experiment</h1>
+
+    <h2>AIM</h2>
+    <p>To determine the acceleration due to gravity (g) using a compound pendulum.</p>
+
+    <h2>Observation Table</h2>
+    <table>
+        <tr>
+            <th>S. No.</th>
+            <th>Length L (m)</th>
+            <th>Time Period T (s)</th>
+        </tr>
+        <tr><td>1</td><td><input id="L1" type="number" step="0.01" oninput="calculate()"></td><td><input id="T1" type="number" step="0.01" oninput="calculate()"></td></tr>
+        <tr><td>2</td><td><input id="L2" type="number" step="0.01" oninput="calculate()"></td><td><input id="T2" type="number" step="0.01" oninput="calculate()"></td></tr>
+        <tr><td>3</td><td><input id="L3" type="number" step="0.01" oninput="calculate()"></td><td><input id="T3" type="number" step="0.01" oninput="calculate()"></td></tr>
+        <tr><td>4</td><td><input id="L4" type="number" step="0.01" oninput="calculate()"></td><td><input id="T4" type="number" step="0.01" oninput="calculate()"></td></tr>
+        <tr><td>5</td><td><input id="L5" type="number" step="0.01" oninput="calculate()"></td><td><input id="T5" type="number" step="0.01" oninput="calculate()"></td></tr>
+    </table>
+
+    <div id="resultBox" style="display:none;"></div>
+
+    <h2>Graph (L vs T²)</h2>
+    <canvas id="myChart" width="400" height="250"></canvas>
+</div>
+
+<script>
+let chart;
+
+function calculate() {
+    let L = [
+        parseFloat(document.getElementById("L1").value),
+        parseFloat(document.getElementById("L2").value),
+        parseFloat(document.getElementById("L3").value),
+        parseFloat(document.getElementById("L4").value),
+        parseFloat(document.getElementById("L5").value)
+    ];
+
+    let T = [
+        parseFloat(document.getElementById("T1").value),
+        parseFloat(document.getElementById("T2").value),
+        parseFloat(document.getElementById("T3").value),
+        parseFloat(document.getElementById("T4").value),
+        parseFloat(document.getElementById("T5").value)
+    ];
+
+    // Only consider rows where both L and T are filled
+    let validL = [], validT2 = [];
+    for(let i=0;i<5;i++){
+        if(!isNaN(L[i]) && !isNaN(T[i])){
+            validL.push(L[i]);
+            validT2.push(T[i]*T[i]);
+        }
+    }
+
+    if(validL.length === 0) return;
+
+    // Linear regression to find slope (T² = (4π²/g)L)
+    let N = validL.length;
+    let sumX=0, sumY=0, sumXY=0, sumX2=0;
+    for(let i=0;i<N;i++){
+        sumX += validL[i];
+        sumY += validT2[i];
+        sumXY += validL[i]*validT2[i];
+        sumX2 += validL[i]*validL[i];
+    }
+
+    let slope = (N*sumXY - sumX*sumY) / (N*sumX2 - sumX*sumX);
+    let g = (4*Math.PI*Math.PI)/slope; // g = 4π² / slope
+
+    document.getElementById("resultBox").style.display = "block";
+    document.getElementById("resultBox").innerHTML = "<b>Acceleration due to gravity (g) = " + g.toFixed(4) + " m/s²</b>";
+
+    // Draw graph L vs T²
+    const ctx = document.getElementById("myChart").getContext("2d");
+    if(chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: validL,
+            datasets: [{
+                label: "T² (s²)",
+                data: validT2,
+                borderColor: "green",
+                borderWidth: 2,
+                fill: false,
+                tension:0.2,
+                pointRadius:5
+            }]
+        },
+        options:{
+            scales:{
+                x:{title:{display:true,text:"Length L (m)"}},
+                y:{title:{display:true,text:"T² (s²)"}}
+            }
+        }
+    });
+}
+
+// ENTER key moves to next input
+document.querySelectorAll("input[type='number']").forEach((input,index,arr)=>{
+    input.addEventListener("keydown",function(event){
+        if(event.key==="Enter"){
+            event.preventDefault();
+            if(arr[index+1]) arr[index+1].focus();
+        }
+    });
+});
+</script>
+<script src="javascript/script.js"></script>
+</body>
+</html>

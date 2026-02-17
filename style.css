@@ -1,0 +1,87 @@
+/* ===== General Page Style ===== */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #eef5ff;
+}
+
+/* ===== Container ===== */
+.container {
+    width: 80%;
+    margin: 30px auto;
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+}
+
+/* ===== Headings ===== */
+h1 {
+    text-align: center;
+    color: #003366;
+    text-transform: uppercase;
+}
+
+h2 {
+    color: #00509e;
+    text-transform: uppercase;
+}
+
+/* ===== Tables ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #00509e;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background-color: #cce0ff;
+}
+
+/* ===== Inputs ===== */
+input[type="number"],
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 85%;
+    padding: 6px;
+    border-radius: 5px;
+    border: 1px solid #666;
+}
+
+/* ===== Buttons ===== */
+button {
+    padding: 10px 20px;
+    margin-top: 20px;
+    background-color: #003366;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background-color: #001f4d;
+}
+
+/* ===== Result Box ===== */
+#resultBox {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #d4edda;
+    border-left: 5px solid #28a745;
+    font-size: 18px;
+}
+
+/* ===== Canvas ===== */
+canvas {
+    margin-top: 25px;
+}

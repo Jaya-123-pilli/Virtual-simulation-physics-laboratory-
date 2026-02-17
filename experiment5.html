@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sonometer Experiment</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #fffaf0;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        width: 80%;
+        margin: 30px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    }
+    h1, h2 {
+        color: #cc6600;
+        text-transform: uppercase;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    th, td {
+        border: 1px solid #cc6600;
+        padding: 10px;
+        text-align: center;
+    }
+    input[type="number"] {
+        width: 80%;
+        padding: 5px;
+    }
+    #resultBox {
+        margin-top: 20px;
+        background: #d4edda;
+        padding: 15px;
+        font-size: 18px;
+        border-left: 5px solid #28a745;
+    }
+    canvas {
+        margin-top: 30px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Sonometer Experiment</h1>
+
+    <h2>AIM</h2>
+    <p>To determine the velocity of transverse waves on a stretched string using a sonometer and calculate the linear density or tension.</p>
+
+    <h2>Observation Table</h2>
+    <table>
+        <tr>
+            <th>S. No.</th>
+            <th>Length of wire (m)</th>
+            <th>Frequency (Hz)</th>
+            <th>Tension (N)</th>
+        </tr>
+        <tr><td>1</td><td><input id="L1" type="number" step="0.01" oninput="calculate()"></td><td><input id="F1" type="number" step="0.1" oninput="calculate()"></td><td><input id="T1" type="number" step="0.1" oninput="calculate()"></td></tr>
+        <tr><td>2</td><td><input id="L2" type="number" step="0.01" oninput="calculate()"></td><td><input id="F2" type="number" step="0.1" oninput="calculate()"></td><td><input id="T2" type="number" step="0.1" oninput="calculate()"></td></tr>
+        <tr><td>3</td><td><input id="L3" type="number" step="0.01" oninput="calculate()"></td><td><input id="F3" type="number" step="0.1" oninput="calculate()"></td><td><input id="T3" type="number" step="0.1" oninput="calculate()"></td></tr>
+        <tr><td>4</td><td><input id="L4" type="number" step="0.01" oninput="calculate()"></td><td><input id="F4" type="number" step="0.1" oninput="calculate()"></td><td><input id="T4" type="number" step="0.1" oninput="calculate()"></td></tr>
+        <tr><td>5</td><td><input id="L5" type="number" step="0.01" oninput="calculate()"></td><td><input id="F5" type="number" step="0.1" oninput="calculate()"></td><td><input id="T5" type="number" step="0.1" oninput="calculate()"></td></tr>
+    </table>
+
+    <div id="resultBox" style="display:none;"></div>
+
+    <h2>Graph (Velocity vs Frequency)</h2>
+    <canvas id="myChart" width="400" height="250"></canvas>
+</div>
+
+<script>
+let chart;
+
+function calculate() {
+    let L = [parseFloat(document.getElementById("L1").value), parseFloat(document.getElementById("L2").value),
+             parseFloat(document.getElementById("L3").value), parseFloat(document.getElementById("L4").value),
+             parseFloat(document.getElementById("L5").value)];
+    let F = [parseFloat(document.getElementById("F1").value), parseFloat(document.getElementById("F2").value),
+             parseFloat(document.getElementById("F3").value), parseFloat(document.getElementById("F4").value),
+             parseFloat(document.getElementById("F5").value)];
+    let T = [parseFloat(document.getElementById("T1").value), parseFloat(document.getElementById("T2").value),
+             parseFloat(document.getElementById("T3").value), parseFloat(document.getElementById("T4").value),
+             parseFloat(document.getElementById("T5").value)];
+
+    let validX=[], validY=[];
+    for(let i=0;i<5;i++){
+        if(!isNaN(L[i]) && !isNaN(F[i]) && !isNaN(T[i]) && L[i]>0 && F[i]>0 && T[i]>0){
+            let v = 2 * L[i] * F[i]; // velocity = 2 * L * f
+            validX.push(F[i]);
+            validY.push(v);
+        }
+    }
+
+    if(validX.length === 0) return;
+
+    // Average velocity
+    let sum=0;
+    validY.forEach(v=>sum+=v);
+    let avgV = sum/validY.length;
+
+    document.getElementById("resultBox").style.display = "block";
+    document.getElementById("resultBox").innerHTML = "<b>Average Velocity of wave ≈ " + avgV.toFixed(2) + " m/s</b>";
+
+    // Draw graph
+    const ctx = document.getElementById("myChart").getContext("2d");
+    if(chart) chart.destroy();
+
+    chart = new Chart(ctx,{
+        type:'line',
+        data:{
+            labels: validX,
+            datasets:[{
+                label:"Velocity (m/s)",
+                data: validY,
+                borderColor:"orange",
+                borderWidth:2,
+                fill:false,
+                tension:0.2,
+                pointRadius:5
+            }]
+        },
+        options:{
+            scales:{
+                x:{title:{display:true,text:"Frequency (Hz)"}},
+                y:{title:{display:true,text:"Velocity (m/s)"}}
+            }
+        }
+    });
+}
+
+// Fixed ENTER key navigation across table inputs
+const inputs = [
+    document.getElementById("L1"), document.getElementById("F1"), document.getElementById("T1"),
+    document.getElementById("L2"), document.getElementById("F2"), document.getElementById("T2"),
+    document.getElementById("L3"), document.getElementById("F3"), document.getElementById("T3"),
+    document.getElementById("L4"), document.getElementById("F4"), document.getElementById("T4"),
+    document.getElementById("L5"), document.getElementById("F5"), document.getElementById("T5")
+];
+
+inputs.forEach((input,index)=>{
+    input.addEventListener("keydown", function(event){
+        if(event.key === "Enter"){
+            event.preventDefault();
+            if(inputs[index+1]) inputs[index+1].focus();
+        }
+    });
+});
+</script>
+<script src="javascript/script.js"></script>
+</body>
+</html>

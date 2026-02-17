@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thermistor Experiment</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #fff0f5;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        width: 80%;
+        margin: 30px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    }
+    h1, h2 {
+        color: #99004d;
+        text-transform: uppercase;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    th, td {
+        border: 1px solid #99004d;
+        padding: 10px;
+        text-align: center;
+    }
+    input[type="number"] {
+        width: 80%;
+        padding: 5px;
+    }
+    #resultBox {
+        margin-top: 20px;
+        background: #d4edda;
+        padding: 15px;
+        font-size: 18px;
+        border-left: 5px solid #28a745;
+    }
+    canvas {
+        margin-top: 30px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Thermistor Experiment</h1>
+
+    <h2>AIM</h2>
+    <p>To determine the Beta (β) value of a thermistor using temperature and resistance measurements.</p>
+
+    <h2>Observation Table</h2>
+    <table>
+        <tr>
+            <th>S. No.</th>
+            <th>Temperature (°C)</th>
+            <th>Resistance (Ω)</th>
+        </tr>
+        <tr><td>1</td><td><input id="T1" type="number" step="0.1" oninput="calculate()"></td><td><input id="R1" type="number" step="0.01" oninput="calculate()"></td></tr>
+        <tr><td>2</td><td><input id="T2" type="number" step="0.1" oninput="calculate()"></td><td><input id="R2" type="number" step="0.01" oninput="calculate()"></td></tr>
+        <tr><td>3</td><td><input id="T3" type="number" step="0.1" oninput="calculate()"></td><td><input id="R3" type="number" step="0.01" oninput="calculate()"></td></tr>
+        <tr><td>4</td><td><input id="T4" type="number" step="0.1" oninput="calculate()"></td><td><input id="R4" type="number" step="0.01" oninput="calculate()"></td></tr>
+        <tr><td>5</td><td><input id="T5" type="number" step="0.1" oninput="calculate()"></td><td><input id="R5" type="number" step="0.01" oninput="calculate()"></td></tr>
+    </table>
+
+    <div id="resultBox" style="display:none;"></div>
+
+    <h2>Graph (ln(R) vs 1/T)</h2>
+    <canvas id="myChart" width="400" height="250"></canvas>
+</div>
+
+<script>
+let chart;
+
+function calculate() {
+    let T = [
+        parseFloat(document.getElementById("T1").value),
+        parseFloat(document.getElementById("T2").value),
+        parseFloat(document.getElementById("T3").value),
+        parseFloat(document.getElementById("T4").value),
+        parseFloat(document.getElementById("T5").value)
+    ];
+
+    let R = [
+        parseFloat(document.getElementById("R1").value),
+        parseFloat(document.getElementById("R2").value),
+        parseFloat(document.getElementById("R3").value),
+        parseFloat(document.getElementById("R4").value),
+        parseFloat(document.getElementById("R5").value)
+    ];
+
+    let validX = [], validY = [];
+    for(let i=0;i<5;i++){
+        if(!isNaN(T[i]) && !isNaN(R[i]) && R[i]>0){
+            let tempK = T[i] + 273.15;
+            validX.push(1/tempK); // 1/T
+            validY.push(Math.log(R[i])); // ln(R)
+        }
+    }
+
+    if(validX.length < 2) return; // Need at least 2 points for regression
+
+    // Linear regression
+    let N = validX.length;
+    let sumX=0, sumY=0, sumXY=0, sumX2=0;
+    for(let i=0;i<N;i++){
+        sumX += validX[i];
+        sumY += validY[i];
+        sumXY += validX[i]*validY[i];
+        sumX2 += validX[i]*validX[i];
+    }
+
+    let slope = (N*sumXY - sumX*sumY)/(N*sumX2 - sumX*sumX);
+    let beta = slope * 8.617e-5 * -1; // β ≈ -slope * k (eV)
+
+    document.getElementById("resultBox").style.display = "block";
+    document.getElementById("resultBox").innerHTML = "<b>Beta (β) value ≈ " + beta.toFixed(3) + " eV</b>";
+
+    // Draw graph
+    const ctx = document.getElementById("myChart").getContext("2d");
+    if(chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: validX,
+            datasets: [{
+                label: "ln(R)",
+                data: validY,
+                borderColor: "green",
+                borderWidth: 2,
+                fill: false,
+                tension:0.2,
+                pointRadius:5
+            }]
+        },
+        options:{
+            scales:{
+                x:{title:{display:true,text:"1/T (1/K)"}},
+                y:{title:{display:true,text:"ln(R)"}}
+            }
+        }
+    });
+}
+
+// ENTER key navigation
+document.querySelectorAll("input[type='number']").forEach((input,index,arr)=>{
+    input.addEventListener("keydown",function(event){
+        if(event.key==="Enter"){
+            event.preventDefault();
+            if(arr[index+1]) arr[index+1].focus();
+        }
+    });
+});
+</script>
+<script src="javascript/script.js"></script>
+</body>
+</html>
